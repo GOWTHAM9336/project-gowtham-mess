@@ -1,0 +1,326 @@
+[
+ {
+  "name": "Idly",
+  "label": "Idly - 4",
+  "image": "images/idly.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "morning",
+    "price": 20
+   }
+  ]
+ },
+ {
+  "name": "Dosa",
+  "label": "Dosa - 1",
+  "image": "images/dosa.png",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "morning",
+    "price": 20
+   },
+   {
+    "section": "night",
+    "price": 40
+   }
+  ]
+ },
+ {
+  "name": "Onion Dosa",
+  "label": "Onion Dosa - 1",
+  "image": "images/oniondosa.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "morning",
+    "price": 30
+   }
+  ]
+ },
+ {
+  "name": "Poori",
+  "label": "Poori - 1",
+  "image": "images/poori.png",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "morning",
+    "price": 10
+   }
+  ]
+ },
+ {
+  "name": "Pongal",
+  "label": "Pongal - 1",
+  "image": "images/pongal.png",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "morning",
+    "price": 25
+   }
+  ]
+ },
+ {
+  "name": "Meals",
+  "label": "Meals",
+  "image": "images/meals.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 120
+   }
+  ]
+ },
+ {
+  "name": "Chicken Biryani",
+  "label": "Chicken Biryani",
+  "image": "images/chicken-biryani.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 180
+   }
+  ]
+ },
+ {
+  "name": "Tomato Rice",
+  "label": "Tomato Rice",
+  "image": "images/tomato rice.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 100
+   }
+  ]
+ },
+ {
+  "name": "Curd Rice",
+  "label": "Curd Rice",
+  "image": "images/cardrice.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 80
+   }
+  ]
+ },
+ {
+  "name": "Parotta",
+  "label": "Parotta - 1",
+  "image": "images/poratta.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 15
+   },
+   {
+    "section": "night",
+    "price": 15
+   }
+  ]
+ },
+ {
+  "name": "Omelette",
+  "label": "Omelette - 1",
+  "image": "images/omblate.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 15
+   },
+   {
+    "section": "night",
+    "price": 25
+   }
+  ]
+ },
+ {
+  "name": "Chicken 65 - 100gm",
+  "label": "Chicken 65 - 100gm",
+  "image": "images/chicken65.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 30
+   }
+  ]
+ },
+ {
+  "name": "Chicken Rice",
+  "label": "Chicken Rice",
+  "image": "images/chicken-rice.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 120
+   },
+   {
+    "section": "night",
+    "price": 120
+   }
+  ]
+ },
+ {
+  "name": "Egg Rice",
+  "label": "Egg Rice",
+  "image": "images/egg rice.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 100
+   }
+  ]
+ },
+ {
+  "name": "Veg Rice",
+  "label": "Veg Rice",
+  "image": "images/vegrice.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "afternoon",
+    "price": 90
+   }
+  ]
+ },
+ {
+  "name": "Egg Puff",
+  "label": "Egg Puff",
+  "image": "images/eggpuff.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "evening",
+    "price": 25
+   }
+  ]
+ },
+ {
+  "name": "Chicken Puff",
+  "label": "Chicken Puff",
+  "image": "images/chickenpuff.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "evening",
+    "price": 30
+   }
+  ]
+ },
+ {
+  "name": "Veg Puff",
+  "label": "Veg Puff",
+  "image": "images/vegpuff.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "evening",
+    "price": 25
+   }
+  ]
+ },
+ {
+  "name": "Tea",
+  "label": "Tea",
+  "image": "images/tea.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "evening",
+    "price": 15
+   }
+  ]
+ },
+ {
+  "name": "Coffee",
+  "label": "Coffee",
+  "image": "images/coffee.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "evening",
+    "price": 20
+   }
+  ]
+ },
+ {
+  "name": "Chicken 65",
+  "label": "Chicken 65",
+  "image": "images/chicken65.jpg",
+  "description": "",
+  "available": true,
+  "veg": false,
+  "offers": [
+   {
+    "section": "night",
+    "price": 120
+   }
+  ]
+ },
+ {
+  "name": "Kothu Parotta",
+  "label": "Kothu Parotta",
+  "image": "images/kothu.jpg",
+  "description": "",
+  "available": true,
+  "veg": true,
+  "offers": [
+   {
+    "section": "night",
+    "price": 80
+   }
+  ]
+ }
+]

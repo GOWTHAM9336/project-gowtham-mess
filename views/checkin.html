@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui;max-width:620px;margin:auto;padding:16px}input,select,button{font-size:16px;padding:9px;margin:4px 4px 4px 0}button{cursor:pointer}.t{border:2px solid #1f5c3a}.t[disabled]{border-color:#999}.on{background:#1f5c3a;color:#fff}.row{border-bottom:1px solid #ddd;padding:8px 0}</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<title>Check-in | Gowtham Mess</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const html = htm.bind(React.createElement), {useState,useEffect} = React;
+function App() {
+  const [list,setList] = useState([]), [msg,setMsg] = useState('');
+  const load = () => fetch('/api/admin/bookings').then(r=>r.ok?r.json():Promise.reject()).then(setList).catch(()=>setMsg('Could not load bookings'));
+  const post = async (path, body) => {
+    try {
+      const r = await fetch('/api/admin/bookings'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+      const d = await r.json(); setMsg(r.ok ? `${d.name} (${d.phone}), table ${d.table}: ${d.status}` : d.error); load();
+    } catch { setMsg('Request failed'); }
+  };
+  useEffect(() => {
+    load(); const i = setInterval(load,5000); let last = '';
+    new Html5QrcodeScanner('cam',{fps:5,qrbox:220}).render(code => { if (code!==last) { last = code; post('/checkin',{code}); } });
+    return () => clearInterval(i);
+  }, []);
+  return html`<div><h2>Check-in and bookings</h2><div id="cam"></div><h3>${msg}</h3>
+    ${list.map(b=>html`<div className="row" key=${b._id}>${b.date} ${b.slot} · Table ${b.table} · ${b.name} ${b.phone} · ${b.guests} guests · <b>${b.status}</b>
+      ${b.active && html`<div>${b.status==='Occupied' ? html`<button onClick=${()=>post('/'+b._id+'/complete')}>Free table</button>` : html`<button onClick=${()=>post('/'+b._id+'/cancel')}>Cancel</button>`}</div>`}</div>`)}</div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>

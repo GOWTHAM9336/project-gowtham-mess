@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Group bill | Gowtham Mess</title>
+<style>body{font-family:system-ui;max-width:600px;margin:auto;padding:16px}input,select,button{font-size:16px;padding:8px;margin:3px}.r{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding:6px 0}</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const html=htm.bind(React.createElement),{useState,useEffect,useRef}=React;
+const code=new URLSearchParams(location.search).get('g');
+const api=async(path,body)=>{const r=await fetch('/api/groups'+path,body&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error);return d;};
+const store=(k,v)=>{try{if(v)localStorage.setItem(k,v);return localStorage.getItem(k);}catch{return null;}};
+const rs=p=>'₹'+(p/100).toFixed(2);
+function App(){
+  const [bill,setBill]=useState(),[menu,setMenu]=useState([]),[cart,setCart]=useState({}),[name,setName]=useState(''),[msg,setMsg]=useState('');
+  const [amounts,setAmounts]=useState({}),[owners,setOwners]=useState([]),[token,setToken]=useState(store('t'+code)),qr=useRef();
+  const hostKey=store('h'+code);
+  const run=fn=>fn().catch(e=>setMsg(e.message));
+  const load=()=>run(async()=>setBill(await api('/'+code)));
+  useEffect(()=>{if(!code){run(async()=>setMenu(await api('/menu')));return;}load();const i=setInterval(load,3000);return()=>clearInterval(i);},[]);
+  useEffect(()=>{if(bill&&qr.current&&!qr.current.firstChild)new QRCode(qr.current,{text:location.href,width:160,height:160});},[bill]);
+  const create=()=>run(async()=>{const items=Object.entries(cart).filter(([,q])=>q>0).map(([k,q])=>{const [n,p]=k.split('|');return{name:n,price:+p,qty:+q};});
+    const d=await api('',{name,items});store('h'+d.code,d.hostKey);store('t'+d.code,d.token);location.search='?g='+d.code;});
+  const nameBox=html`<input placeholder="Your name" value=${name} onChange=${e=>setName(e.target.value)}/>`;
+  if(!code)return html`<div><h2>Start a group order</h2>${nameBox}
+    ${menu.flatMap(m=>[...new Set(m.offers.map(o=>o.price))].map(p=>html`<div className="r" key=${m.name+p}>${m.label} ₹${p}<input type="number" min="0" max="50" style=${{width:60}} onChange=${e=>setCart({...cart,[m.name+'|'+p]:e.target.value})}/></div>`))}
+    <button onClick=${create}>Create group</button><p>${msg}</p></div>`;
+  if(!bill)return html`<p>${msg||'Loading…'}</p>`;
+  const split=mode=>run(async()=>setBill(await api(`/${code}/split`,{hostKey,mode,amounts,owners})));
+  const pay=()=>run(async()=>{const o=await api(`/${code}/pay`,{token});
+    new Razorpay({key:o.key,order_id:o.orderId,amount:o.amount,name:'Gowtham Mess',prefill:{name:o.name},handler:r=>run(async()=>{await api('/verify',r);load();})}).open();});
+  const paid=bill.members.filter(m=>m.status==='Paid').reduce((s,m)=>s+m.share,0);
+  const toggle=(i,id)=>{const next=[...owners],cur=next[i]||[];next[i]=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];setOwners(next);};
+  return html`<div><h2>Group bill ${rs(bill.total)}</h2>
+    ${bill.items.map((it,i)=>html`<div key=${i}><div className="r">${it.qty} × ${it.name}<span>${rs(it.price*it.qty*100)}</span></div>
+      ${hostKey&&!bill.locked&&bill.members.map(m=>html`<label key=${m.id}><input type="checkbox" checked=${(owners[i]||[]).includes(m.id)} onChange=${()=>toggle(i,m.id)}/>${m.name} </label>`)}</div>`)}
+    <h3>Friends · paid ${rs(paid)}, pending ${rs(bill.total-paid)}</h3>
+    ${bill.members.map(m=>html`<div className="r" key=${m.id}>${m.name}<span>${bill.locked?rs(m.share)+' · '+m.status:hostKey&&html`<input type="number" placeholder="Custom ₹" style=${{width:100}} onChange=${e=>setAmounts({...amounts,[m.id]:e.target.value})}/>`}</span></div>`)}
+    ${hostKey&&!bill.locked&&html`<div><button onClick=${()=>split('equal')}>Split equally</button><button onClick=${()=>split('custom')}>Use custom amounts</button><button onClick=${()=>split('items')}>Split by items</button></div>`}
+    ${!token&&!bill.locked&&html`<div>${nameBox}<button onClick=${()=>run(async()=>{const d=await api(`/${code}/join`,{name});store('t'+code,d.token);setToken(d.token);load();})}>Join group</button></div>`}
+    ${token&&bill.locked&&paid<bill.total&&html`<button onClick=${pay}>Pay my share</button>`}
+    <p>${msg}</p><p>Invite friends:</p><div ref=${qr}></div><a href=${'https://wa.me/?text='+encodeURIComponent('Join our Gowtham Mess bill: '+location.href)}>Share on WhatsApp</a></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>

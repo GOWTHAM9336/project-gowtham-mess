@@ -1,0 +1,20 @@
+/* Loads after style.css. Menu reads like a mess menu board: photo, dish, price, quantity. */
+:root{--brand:#c2410c;--leaf:#1f5c3a;--ink:#2b1a10;--paper:#fff;--line:#eadfd4}
+html{scroll-behavior:smooth}
+#menu .menu-category h3{color:var(--leaf);border-bottom:3px double var(--leaf);padding-bottom:8px;text-align:left}
+#menu .menu-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+#menu .card{display:grid;grid-template-columns:112px 1fr;column-gap:14px;align-content:center;align-items:center;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;box-shadow:none;background:var(--paper);color:var(--ink)}
+#menu .card:hover{transform:none;border-color:var(--brand)}
+#menu .card img{grid-row:1/4;width:112px;height:112px;object-fit:cover;border-radius:8px;margin:0}
+#menu .card h4{font-size:18px;margin:0}
+#menu .card .price{font-size:18px;font-weight:700;color:var(--brand);margin:4px 0}
+#menu .card-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0}
+#menu .card button{padding:8px 13px;background:var(--brand);min-width:38px}
+#menu .card button:focus-visible,.veg-toggle:focus-visible,#cartBar:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.veg-toggle{display:block;margin:0 auto 16px;padding:10px 18px;border:2px solid var(--leaf);border-radius:30px;background:#fff;color:var(--leaf);font-weight:700;cursor:pointer}
+.veg-toggle[aria-pressed=true]{background:var(--leaf);color:#fff}
+#menu .card.nonveg-hidden{display:none!important}
+#cartBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(92vw,420px);padding:14px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font-size:16px;font-weight:700;cursor:pointer;z-index:900}
+#cartBar[hidden]{display:none}
+@media(max-width:420px){#menu .card{grid-template-columns:88px 1fr}#menu .card img{width:88px;height:88px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

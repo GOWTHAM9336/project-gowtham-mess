@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forecast | Gowtham Mess</title>
+<style>body{font-family:system-ui;max-width:760px;margin:auto;padding:16px}.w{background:#b00020;color:#fff;padding:10px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}</style>
+<div id="root">Training models…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const html=htm.bind(React.createElement),{useEffect,useRef}=React;
+function App({d}){
+  const c=useRef();
+  useEffect(()=>{const h=d.history,f=d.forecast,chart=new Chart(c.current,{type:'line',data:{labels:[...h,...f].map(x=>x[0]),datasets:[
+    {label:'Sales ₹',data:h.map(x=>x[1])},{label:'Forecast ₹',data:[...h.map(()=>null),...f.map(x=>x[1])]}]}});return()=>chart.destroy();},[]);
+  const list=o=>Object.entries(o).map(([k,v])=>`${k} (${v})`).join(', ');
+  return html`<div><h2>Sales and inventory forecast</h2>
+    ${d.sample_sales&&html`<p className="w">SAMPLE SALES DATA. These are not your business results.</p>`}
+    ${(d.sample_inventory||d.sample_recipes)&&html`<p className="w">SAMPLE stock or recipe quantities. Replace them before buying anything.</p>`}
+    <p>Next day ₹${d.totals.daily} · 7 days ₹${d.totals.weekly} · 30 days ₹${d.totals.monthly}</p><canvas ref=${c}></canvas>
+    <p>Model error: ${list(d.metrics)}</p><p>Popular (30 days): ${list(d.popular)}</p><p>Low demand: ${list(d.low_demand)}</p>
+    <table><tbody><tr><th>Ingredient</th><th>Stock</th><th>Need 7d</th><th>Need 30d</th><th>Alert</th></tr>
+    ${d.inventory.map(i=>html`<tr key=${i.name}><td>${i.name}</td><td>${i.stock}</td><td>${i.need_7_days}</td><td>${i.need_30_days}</td><td>${i.low_stock?'LOW STOCK':i.possible_waste?'May waste '+i.possible_waste:'OK'}</td></tr>`)}</tbody></table>
+    ${d.no_recipe.length>0&&html`<p>No recipe yet (not counted): ${d.no_recipe.join(', ')}</p>`}</div>`;
+}
+fetch('/api/report').then(r=>r.json()).then(d=>ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} d=${d}/>`)).catch(()=>document.getElementById('root').textContent='Could not load the report');
+</script>

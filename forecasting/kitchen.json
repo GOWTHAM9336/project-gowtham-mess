@@ -1,0 +1,5 @@
+{"sample": true,
+ "recipes": {"Idly": {"rice_kg": 0.1, "urad_dal_kg": 0.03}, "Dosa": {"rice_kg": 0.08, "urad_dal_kg": 0.02},
+  "Meals": {"rice_kg": 0.2}, "Chicken Biryani": {"rice_kg": 0.15, "chicken_kg": 0.15}, "Tea": {"milk_l": 0.08}},
+ "inventory": [{"name": "rice_kg", "stock": 50, "shelf_life_days": 180}, {"name": "urad_dal_kg", "stock": 10, "shelf_life_days": 120},
+  {"name": "chicken_kg", "stock": 8, "shelf_life_days": 2}, {"name": "milk_l", "stock": 10, "shelf_life_days": 2}]}
