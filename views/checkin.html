@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{font-family:system-ui;max-width:620px;margin:auto;padding:16px}input,select,button{font-size:16px;padding:9px;margin:4px 4px 4px 0}button{cursor:pointer}.t{border:2px solid #1f5c3a}.t[disabled]{border-color:#999}.on{background:#1f5c3a;color:#fff}.row{border-bottom:1px solid #ddd;padding:8px 0}</style>
+<link rel="stylesheet" href="/checkin.css">
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -8,6 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
 const html = htm.bind(React.createElement), {useState,useEffect} = React;
+const COLORS = {Available:{background:'#2e7d32',color:'#fff'}, Reserved:{background:'#f9c80e',color:'#222'}, Occupied:{background:'#c62828',color:'#fff'}};
 function App() {
   const [list,setList] = useState([]), [msg,setMsg] = useState('');
   const load = () => fetch('/api/admin/bookings').then(r=>r.ok?r.json():Promise.reject()).then(setList).catch(()=>setMsg('Could not load bookings'));
@@ -19,10 +20,22 @@ function App() {
   };
   useEffect(() => {
     load(); const i = setInterval(load,5000); let last = '';
-    new Html5QrcodeScanner('cam',{fps:5,qrbox:220}).render(code => { if (code!==last) { last = code; post('/checkin',{code}); } });
+    // Reads both link QR codes and older codes that hold only the booking ID.
+    const scan = text => { const code = text.split('code=').pop(); if (code!==last) { last = code; post('/checkin',{code}); } };
+    const fromLink = new URLSearchParams(location.search).get('code');
+    if (fromLink) { history.replaceState(null,'',location.pathname); scan(fromLink); }
+    new Html5Qrcode('cam').start({facingMode:'environment'}, {fps:5,qrbox:220}, scan)
+      .catch(() => setMsg(m => m || 'Camera not available. Upload a screenshot instead.'));
+    document.getElementById('pick').onchange = e => e.target.files[0] &&
+      new Html5Qrcode('filecam').scanFile(e.target.files[0], false).then(scan).catch(() => setMsg('No QR code found in that image'));
     return () => clearInterval(i);
   }, []);
-  return html`<div><h2>Check-in and bookings</h2><div id="cam"></div><h3>${msg}</h3>
+  return html`<div><h2>Check-in and bookings</h2><div style=${{display:'flex',gap:8,marginBottom:12}}>${[1,2,3].map(n => {
+      const today = new Date(Date.now()+19800000).toISOString().slice(0,10);
+      const mine = list.filter(b => b.active && b.table===n);
+      const status = mine.some(b => b.status==='Occupied') ? 'Occupied' : mine.some(b => b.date===today) ? 'Reserved' : 'Available';
+      return html`<div key=${n} style=${{flex:1,padding:16,borderRadius:10,textAlign:'center',fontWeight:700,...COLORS[status]}}>Table ${n}<br/>${status}</div>`;
+    })}</div><div id="cam"></div><input type="file" id="pick" accept="image/*"/><div id="filecam" hidden></div><h3>${msg}</h3>
     ${list.map(b=>html`<div className="row" key=${b._id}>${b.date} ${b.slot} · Table ${b.table} · ${b.name} ${b.phone} · ${b.guests} guests · <b>${b.status}</b>
       ${b.active && html`<div>${b.status==='Occupied' ? html`<button onClick=${()=>post('/'+b._id+'/complete')}>Free table</button>` : html`<button onClick=${()=>post('/'+b._id+'/cancel')}>Cancel</button>`}</div>`}</div>`)}</div>`;
 }
