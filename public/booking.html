@@ -1,4 +1,4 @@
-
+<!-- 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,4 +82,41 @@
 
 <script src="script.js"></script>
 </body>
-</html>
+</html> -->
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui;max-width:620px;margin:auto;padding:16px}input,select,button{font-size:16px;padding:9px;margin:4px 4px 4px 0}button{cursor:pointer}.t{border:2px solid #1f5c3a}.t[disabled]{border-color:#999}.on{background:#1f5c3a;color:#fff}.row{border-bottom:1px solid #ddd;padding:8px 0}</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<title>Book a table | Gowtham Mess</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const html = htm.bind(React.createElement), {useState,useEffect,useRef} = React;
+function App() {
+  const [f,set] = useState({date:new Date(Date.now()+19800000).toISOString().slice(0,10), slot:'19:00', guests:2, table:0, name:'', phone:''});
+  const [data,setData] = useState({slots:[],tables:[]}), [done,setDone] = useState(null), [msg,setMsg] = useState(''), qr = useRef();
+  const load = () => fetch(`/api/bookings/availability?date=${f.date}&slot=${f.slot}`).then(r=>r.json()).then(d=>d.tables&&setData(d)).catch(()=>setMsg('Could not load tables'));
+  useEffect(() => { load(); const i = setInterval(load,5000); return () => clearInterval(i); }, [f.date,f.slot]);
+  useEffect(() => { if (done) new QRCode(qr.current, {text:done.code, width:240, height:240}); }, [done]);
+  const field = k => ({value:f[k], onChange:e=>set({...f,[k]:e.target.value, table:['date','slot','guests'].includes(k)?0:f.table})});
+  async function book() {
+    setMsg('Booking…');
+    try {
+      const r = await fetch('/api/bookings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(f)});
+      const d = await r.json(); if (!r.ok) { setMsg(d.error); load(); return; }
+      setDone(d);
+    } catch { setMsg('Network error. Please try again.'); }
+  }
+  if (done) { const text = `Gowtham Mess booking: table ${done.table}, ${done.date} at ${done.slot}, ${done.guests} guests. ID ${done.code}`;
+    return html`<div><h2>Table ${done.table} is booked</h2><p>${done.date}, ${done.slot}. Screenshot this code and show it when you arrive.</p><div ref=${qr}></div><p>${done.code}</p>
+      <a href=${'https://wa.me/?text='+encodeURIComponent(text)}>Share on WhatsApp</a></div>`; }
+  return html`<div><h2>Book a table</h2>
+    <input type="date" ...${field('date')}/><select ...${field('slot')}>${data.slots.map(s=>html`<option key=${s}>${s}</option>`)}</select>
+    <label> Guests <input type="number" min="1" max="6" ...${field('guests')}/></label>
+    <div>${data.tables.map(t=>html`<button key=${t.table} className=${'t '+(f.table===t.table?'on':'')} disabled=${t.status!=='Available'||t.seats<f.guests} onClick=${()=>set({...f,table:t.table})}>Table ${t.table} (${t.seats} seats)<br/>${t.status}</button>`)}</div>
+    <input placeholder="Name" ...${field('name')}/><input placeholder="Mobile number" inputMode="numeric" ...${field('phone')}/>
+    <button disabled=${!f.table} onClick=${book}>Book table</button><p>${msg}</p></div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
