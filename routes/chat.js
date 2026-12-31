@@ -16,6 +16,8 @@ const when = s => HOURS[s] ? `${s} ${HOURS[s]}` : s;
 // Hotel and delivery answers. More specific questions come first.
 const CALL = 'I do not have that detail yet. Please call +91 9080149926.';
 const INFO = [
+  [/how (to|do i|can i) order/i, 'Add dishes to your cart, then open the cart and place your order.'],
+  [/^\s*menu\s*$/i, 'See Our Menu on this page, or ask me for veg dishes or a budget.'],
   [/deliver.*(charge|fee|cost)|(charge|fee).*deliver/i, ''],
   [/deliver.*(time|long|minutes)|how long/i, ''],
   [/deliver.*(area|km|distance)|where.*deliver/i, ''],

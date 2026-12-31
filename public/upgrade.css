@@ -14,7 +14,7 @@ html{scroll-behavior:smooth}
 .veg-toggle{display:block;margin:0 auto 16px;padding:10px 18px;border:2px solid var(--leaf);border-radius:30px;background:#fff;color:var(--leaf);font-weight:700;cursor:pointer}
 .veg-toggle[aria-pressed=true]{background:var(--leaf);color:#fff}
 #menu .card.nonveg-hidden{display:none!important}
-#cartBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(92vw,420px);padding:14px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font-size:16px;font-weight:700;cursor:pointer;z-index:900}
+#cartBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:14px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font-size:16px;font-weight:700;cursor:pointer;z-index:900}
 #cartBar[hidden]{display:none}
 @media(max-width:420px){#menu .card{grid-template-columns:88px 1fr}#menu .card img{width:88px;height:88px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
