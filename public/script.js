@@ -1295,13 +1295,13 @@ function confirmOrder() {
     let paymentMethod =
     payment ? payment.value : "Cash";
 
-    if(paymentMethod === "Online" && !currentPaymentVerified){
-        alert("⚠️ Please complete card payment before confirming your order.");
+    if(paymentMethod !== "Cash" && !currentPaymentVerified){
+        alert("⚠️ Please complete payment before confirming your order.");
         return;
     }
 
     let paymentStatus =
-    paymentMethod === "Online" && currentPaymentVerified
+    paymentMethod !== "Cash" && currentPaymentVerified
     ? "Paid ✅"
     : "Pending";
 

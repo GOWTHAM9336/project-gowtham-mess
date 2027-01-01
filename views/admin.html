@@ -287,6 +287,8 @@
   <button id="refresh-btn" onclick="refreshCurrentTab()">Refresh</button>
 </header>
 
+
+
 <nav class="tabs">
   <button class="tab-btn active" id="tab-orders-btn" onclick="showTab('orders')">Orders</button>
   <button class="tab-btn" id="tab-coupons-btn" onclick="showTab('coupons')">Coupons</button>
@@ -298,6 +300,16 @@
   <div id="tab-orders">
 
     <div class="stats" id="stats"></div>
+<section id="daily">
+      <style>#daily{margin:0 0 24px}#daily .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}#daily .stat-card div:not(.label){margin-top:8px;line-height:1.6}#daily input{width:80px;margin:4px 4px 0 0;padding:8px;border:1px solid #e3dcc8;border-radius:8px}#daily button{margin-top:4px;padding:8px 14px;border:0;border-radius:8px;background:#2f5233;color:#fff;cursor:pointer}</style>
+      <p id="dTitle">Daily summary</p>
+      <div class="cards">
+        <div class="stat-card"><div class="label">Top dishes today</div><div id="dTop">…</div></div>
+        <div class="stat-card"><div class="label">Unpaid orders (latest 10)</div><div id="dDueList">…</div></div>
+        <div class="stat-card"><div class="label">Low stock</div><div id="dLow">…</div>
+          <form id="dForm"><input name="name" placeholder="Item" required><input name="stock" type="number" min="0" step="any" placeholder="Stock" required><input name="min_stock" type="number" min="0" step="any" placeholder="Minimum" required><button>Save</button></form></div>
+      </div>
+    </section>
 
     <div id="loading">Loading orders…</div>
     <div id="error" style="display:none;"></div>
@@ -667,5 +679,29 @@ async function deleteCoupon(id){
 }
 </script>
 
+    
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id), rs = n => '₹' + Number(n || 0).toFixed(2);
+  const lines = (id, list, empty) => $(id).replaceChildren(...(list.length ? list : [empty]).map(t => Object.assign(document.createElement('div'), { textContent: t })));
+  async function load() {
+    try {
+      const r = await fetch('/api/admin/summary'); if (!r.ok) throw 0;
+      const d = await r.json();
+      $('dTitle').textContent = 'Daily summary · ' + d.day;
+      lines('dTop', d.top.map(t => t._id + ' × ' + t.qty), 'No orders yet today');
+      lines('dDueList', d.dueList.map(o => o.order_no + ' · ' + o.customer_name + ' · ' + rs(o.total)), 'Nothing unpaid');
+      lines('dLow', d.low.map(s => s.name + ': ' + s.stock + ' left (minimum ' + s.min_stock + ')'), d.stockCount ? 'All stock is above minimum' : 'No stock added yet');
+    } catch { $('dTitle').textContent = 'Daily summary could not load. Refresh to try again.'; }
+  }
+  $('dForm').onsubmit = async e => {
+    e.preventDefault();
+    const r = await fetch('/api/admin/summary/stock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    if (r.ok) { e.target.reset(); load(); } else alert('Could not save stock');
+  };
+  load(); setInterval(load, 30000);
+})();
+</script>
 </body>
 </html>
